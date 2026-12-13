@@ -217,6 +217,8 @@ python -m pytest -m e2e        # optional end-to-end Playwright test (needs brow
 
 The suite injects a deterministic hashed embedding model and fake LLMs, so it needs **no network and no model download**. It covers data loading/quality, document building, FAISS persistence, BM25/RRF retrieval, the evidence gate, citation validation, and the chatbot's reliability guarantees (fallback without LLM call, provider errors as service errors, invalid citations → fallback).
 
+A ready-to-use CI workflow lives at [`docs/ci.yml.example`](docs/ci.yml.example). To enable it, copy it to `.github/workflows/ci.yml`. Pushing a workflow file requires the GitHub CLI `workflow` scope: `gh auth refresh -s workflow`.
+
 ---
 
 ## Reproducing the demo video (Playwright)
