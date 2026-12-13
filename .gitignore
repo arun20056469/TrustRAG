@@ -37,3 +37,6 @@ tests/e2e/videos/*
 !tests/e2e/videos/.gitkeep
 videos/page@*.webm
 test-results/
+
+# Local run logs
+reports/*.log

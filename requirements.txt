@@ -8,11 +8,3 @@ rank-bm25
 groq
 python-dotenv
 streamlit
-
-# Development / testing
-pytest
-pytest-cov
-
-# Demo recording / screenshots (Playwright video)
-playwright
-imageio-ffmpeg

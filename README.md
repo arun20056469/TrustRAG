@@ -21,6 +21,24 @@ The demo covers ten scenes: dataset upload → quality report → direct questio
 
 A machine-generated transcript of the same flow (every question, answer, cited source, and the exact fallback) is in [`reports/demo_transcript.md`](reports/demo_transcript.md).
 
+### Publish a public link
+
+The repo is ready to deploy on **Streamlit Community Cloud** (free, permanent public URL):
+
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=arun20056469/TrustRAG&branch=main&mainModule=app.py)
+
+1. Sign in with GitHub.
+2. Repository `arun20056469/TrustRAG` · branch `main` · main file `app.py`.
+3. **Advanced settings** → Python **3.11**.
+4. Add secrets:
+   ```toml
+   GROQ_API_KEY = "gsk_..."
+   GROQ_MODEL = "qwen/qwen3.8-27b"
+   ```
+5. Click **Deploy**. Your app gets a URL like `https://trustrag.streamlit.app`.
+
+Full instructions and troubleshooting: [`DEPLOY.md`](DEPLOY.md).
+
 ---
 
 ## Why this project
@@ -103,6 +121,10 @@ trustrag/
 │   ├── evaluation.py         # Precision/Recall/MRR/nDCG + runner
 │   └── pipeline.py           # file -> documents -> index -> chatbot
 ├── app.py                    # Streamlit UI
+├── DEPLOY.md                 # public deployment guide (Streamlit Cloud)
+├── requirements.txt          # runtime dependencies
+├── requirements-dev.txt      # tests + demo-recording dependencies
+├── .streamlit/config.toml    # Streamlit runtime config
 ├── scripts/
 │   ├── build_index.py
 │   ├── run_evaluation.py
@@ -127,9 +149,12 @@ trustrag/
 python -m venv .venv
 # Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
 
-# 2. Install dependencies (includes the Playwright demo tooling)
+# 2. Install runtime dependencies
 pip install -r requirements.txt
-# or: pip install -e ".[dev,demo]"
+# or: pip install -e .
+
+# Tests + demo video tooling (optional)
+pip install -r requirements-dev.txt
 
 # For the demo video only: download the Playwright browser
 python -m playwright install chromium
