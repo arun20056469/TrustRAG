@@ -12,3 +12,7 @@ streamlit
 # Development / testing
 pytest
 pytest-cov
+
+# Demo recording / screenshots (Playwright video)
+playwright
+imageio-ffmpeg

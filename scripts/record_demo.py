@@ -1,15 +1,26 @@
 """Record the TrustRAG demo video with Playwright (the "video 4" scenario).
 
-Starts the Streamlit app, drives four demo scenes, and records the browser to a
-WebM file (converted to MP4 when ffmpeg is available):
+Starts the Streamlit app, drives the full demo end to end, and records the
+browser to a WebM file (converted to MP4 when ffmpeg is available):
 
-  1. Supported direct question  -> grounded answer + visible sources
-  2. Paraphrased question       -> different phrasing still answered
-  3. Unsupported question       -> exact required fallback
-  4. Source inspection          -> expand Sources/Diagnostics for traceability
+   1. Upload a dataset (CSV) through the sidebar
+   2. Dataset quality report
+   3. Supported question (direct)
+   4. Supported question (paraphrased)
+   5. Identifier lookup (SKU-1042)  -- keyword/BM25 strength
+   6. Error-code lookup (ERR-503)
+   7. Evidence + source inspection (Sources / Diagnostics)
+   8. Unsupported question (general knowledge) -> exact fallback
+   9. Unsupported question (out of dataset)     -> exact fallback
+  10. Evaluation report with measured reliability metrics
+
+By default the recorder uses the configured Groq key (real generated answers).
+Pass ``--offline`` for a deterministic, network-free recording.
 
 Usage:
-    python scripts/record_demo.py [--port 8501] [--keep-server]
+    python scripts/record_demo.py                 # real Groq answers
+    python scripts/record_demo.py --offline       # offline extractive answers
+    python scripts/record_demo.py --port 8501 --keep-server
 
 Output:
     videos/trustrag_demo_video_4.webm  (and .mp4 if ffmpeg is installed)
@@ -31,15 +42,83 @@ from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 VIDEOS_DIR = ROOT / "videos"
+DATASET = ROOT / "data" / "raw" / "company_faq.csv"
 FALLBACK_TEXT = "I could not find this information in the provided dataset."
 
-# The four demo scenarios (video 4). This makes the purpose explicit.
-SCENES = [
-    {"kind": "supported", "question": "How do I reset my password?"},
-    {"kind": "supported", "question": "How can I get my money back on an annual plan?"},
-    {"kind": "unsupported", "question": "Who won the 2022 FIFA World Cup?"},
-    {"kind": "inspect", "question": None},
+# The chat scenes. ``caption`` is drawn in-browser as a subtitle so the video is
+# understandable without narration.
+CHAT_SCENES = [
+    {
+        "kind": "supported",
+        "question": "How do I reset my password?",
+        "caption": "3 / 10 · Supported question (direct)",
+    },
+    {
+        "kind": "supported",
+        "question": "Can I get my money back on an annual subscription?",
+        "caption": "4 / 10 · Supported question (paraphrased)",
+    },
+    {
+        "kind": "supported",
+        "question": "What is the warranty for SKU-1042?",
+        "caption": "5 / 10 · Identifier lookup (SKU-1042)",
+    },
+    {
+        "kind": "supported",
+        "question": "What does ERR-503 mean?",
+        "caption": "6 / 10 · Error-code lookup (ERR-503)",
+    },
+    {
+        "kind": "inspect",
+        "question": None,
+        "caption": "7 / 10 · Evidence + source inspection",
+    },
+    {
+        "kind": "unsupported",
+        "question": "Who won the 2022 FIFA World Cup?",
+        "caption": "8 / 10 · Unsupported question (general knowledge)",
+    },
+    {
+        "kind": "unsupported",
+        "question": "Do you offer student discounts?",
+        "caption": "9 / 10 · Unsupported question (out of dataset)",
+    },
 ]
+
+_CAPTION_JS = """
+(text) => {
+  let el = document.getElementById('trustrag-caption');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'trustrag-caption';
+    el.style.cssText = [
+      'position:fixed', 'left:20px', 'bottom:16px', 'z-index:2147483647',
+      'max-width:62vw', 'padding:10px 18px', 'border-radius:10px',
+      'background:rgba(11,16,33,0.92)', 'color:#ffffff',
+      'font:600 15px/1.35 system-ui,Segoe UI,Arial,sans-serif',
+      'box-shadow:0 4px 18px rgba(0,0,0,0.35)',
+      'border:1px solid rgba(255,255,255,0.18)',
+      'pointer-events:none', 'transition:opacity .25s ease'
+    ].join(';');
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.style.opacity = '1';
+}
+"""
+
+
+def _launch_browser(p):
+    """Launch headless Chromium, falling back to the full build.
+
+    Newer Playwright releases use the ``chrome-headless-shell`` binary for
+    headless runs; if only the full Chromium build is installed (e.g. the shell
+    download failed), ``channel="chromium"`` still works.
+    """
+    try:
+        return p.chromium.launch(headless=True)
+    except Exception:  # noqa: BLE001
+        return p.chromium.launch(headless=True, channel="chromium")
 
 
 def _port_open(port: int, host: str = "127.0.0.1") -> bool:
@@ -102,6 +181,12 @@ def _chat_input(page: Page):
     return box.first
 
 
+def _caption(page: Page, text: str, pause_ms: int = 700) -> None:
+    """Draw a subtitle-style caption in the browser (video only, not app code)."""
+    page.evaluate(_CAPTION_JS, text)
+    page.wait_for_timeout(pause_ms)
+
+
 def _ask(page: Page, question: str, expect_fallback: bool, pause_ms: int = 1500) -> None:
     """Type a question, submit it, and wait for the assistant's answer to finish."""
     before = _message_count(page)
@@ -122,7 +207,7 @@ def _ask(page: Page, question: str, expect_fallback: bool, pause_ms: int = 1500)
         box.press("Enter")
 
     # 1) Wait for the new user + assistant bubbles to exist.
-    deadline = time.time() + 150
+    deadline = time.time() + 180
     while time.time() < deadline and _message_count(page) < before + 2:
         page.wait_for_timeout(200)
 
@@ -149,7 +234,36 @@ def _ask(page: Page, question: str, expect_fallback: bool, pause_ms: int = 1500)
     if expect_fallback:
         page.get_by_text(FALLBACK_TEXT, exact=False).first.wait_for(timeout=60000)
 
+    # Keep the newest answer in frame.
+    messages = page.locator('[data-testid="stChatMessage"]')
+    if messages.count():
+        try:
+            messages.nth(messages.count() - 1).scroll_into_view_if_needed(timeout=5000)
+        except Exception:  # noqa: BLE001
+            pass
     page.wait_for_timeout(pause_ms)
+
+
+def _upload_dataset(page: Page, path: Path) -> None:
+    """Upload a dataset through the sidebar file uploader and wait for reindexing."""
+    uploader = page.locator('input[type="file"]').first
+    uploader.set_input_files(str(path))
+
+    # When the upload is accepted the "bundled dataset" notice disappears.
+    try:
+        page.get_by_text("Using bundled dataset", exact=False).first.wait_for(
+            state="hidden", timeout=180000
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
+    # Wait for any pipeline rebuild spinner to finish.
+    deadline = time.time() + 180
+    while time.time() < deadline:
+        if page.locator('[data-testid="stStatusWidget"]').count() == 0:
+            break
+        page.wait_for_timeout(250)
+    page.wait_for_timeout(2500)
 
 
 def _open_tab(page: Page, pattern: str, pause_ms: int = 2500) -> None:
@@ -157,6 +271,19 @@ def _open_tab(page: Page, pattern: str, pause_ms: int = 2500) -> None:
     if tab.count():
         tab.first.click()
         page.wait_for_timeout(pause_ms)
+
+
+def _click_expander(page: Page, pattern: str, last: bool = True, pause_ms: int = 2000) -> None:
+    matches = page.get_by_text(re.compile(pattern))
+    if not matches.count():
+        return
+    target = matches.last if last else matches.first
+    try:
+        target.scroll_into_view_if_needed(timeout=5000)
+        target.click()
+        page.wait_for_timeout(pause_ms)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _rename_newest_video(start_time: float) -> Path | None:
@@ -193,9 +320,7 @@ def _try_convert_to_mp4(webm: Path) -> Path | None:
     mp4 = webm.with_suffix(".mp4")
     try:
         subprocess.run(
-            [ffmpeg, "-y", "-i", str(webm), "-c:v", "libvpx-vp9", str(mp4)]
-            if False
-            else [
+            [
                 ffmpeg, "-y", "-i", str(webm),
                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                 str(mp4),
@@ -214,16 +339,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Record the TrustRAG demo video.")
     parser.add_argument("--port", type=int, default=8501)
     parser.add_argument("--keep-server", action="store_true")
-    parser.add_argument("--pause", type=int, default=1500, help="Pause between actions (ms).")
+    parser.add_argument("--pause", type=int, default=3200, help="Pause between actions (ms).")
     parser.add_argument(
-        "--online",
+        "--offline",
         action="store_true",
-        help="Use the configured Groq key instead of the deterministic offline answerer.",
+        help="Force the deterministic offline answerer instead of Groq.",
     )
     args = parser.parse_args()
 
     VIDEOS_DIR.mkdir(exist_ok=True)
-    proc = _start_streamlit(args.port, force_offline=not args.online)
+    proc = _start_streamlit(args.port, force_offline=args.offline)
     start_time = time.time()
 
     try:
@@ -232,7 +357,7 @@ def main() -> int:
         time.sleep(3)
 
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser = _launch_browser(p)
             context = browser.new_context(
                 viewport={"width": 1440, "height": 900},
                 record_video_dir=str(VIDEOS_DIR),
@@ -247,13 +372,22 @@ def main() -> int:
             )
             page.wait_for_timeout(2500)
 
-            # Scene 0: show the dataset quality dashboard.
-            _open_tab(page, "Dataset quality", pause_ms=3500)
-            _open_tab(page, "Chat", pause_ms=1500)
+            # Scene 1: upload a dataset through the sidebar.
+            _caption(page, "1 / 10 · Upload a dataset (CSV)")
+            _upload_dataset(page, DATASET)
 
-            # Scenes 1-3: questions.
-            for scene in SCENES:
+            # Scene 2: dataset quality report.
+            _caption(page, "2 / 10 · Dataset quality report")
+            _open_tab(page, "Dataset quality", pause_ms=4000)
+            _open_tab(page, "Chat", pause_ms=1200)
+
+            # Scenes 3-9: questions, inspection, and refusals.
+            for scene in CHAT_SCENES:
+                _caption(page, scene["caption"])
                 if scene["kind"] == "inspect":
+                    # The newest answer already shows its Sources (expanded).
+                    # Open Diagnostics too, so provenance and scores are visible.
+                    _click_expander(page, "Diagnostics", last=True, pause_ms=3000)
                     continue
                 _ask(
                     page,
@@ -262,23 +396,19 @@ def main() -> int:
                     pause_ms=max(args.pause, 2000),
                 )
 
-            # Scene 4: inspect sources + diagnostics of the last answer.
-            sources = page.get_by_text(re.compile("Sources")).first
-            if sources.count():
-                try:
-                    sources.click()
-                    page.wait_for_timeout(1500)
-                except Exception:  # noqa: BLE001
-                    pass
-            diag = page.get_by_text(re.compile("Diagnostics")).first
-            if diag.count():
-                try:
-                    diag.click()
-                    page.wait_for_timeout(2500)
-                except Exception:  # noqa: BLE001
-                    pass
+            # Scene 10: evaluation report with measured metrics.
+            _caption(page, "10 / 10 · Evaluation report (measured reliability)")
+            _open_tab(page, "Evaluation", pause_ms=3000)
+            page.mouse.wheel(0, 520)
+            page.wait_for_timeout(4000)
 
-            page.wait_for_timeout(2000)
+            # Closing caption.
+            _caption(
+                page,
+                "TrustRAG · answers only from the dataset · visible evidence · honest refusals",
+                pause_ms=2600,
+            )
+
             context.close()
             browser.close()
 

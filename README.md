@@ -15,8 +15,11 @@ It combines **semantic search (FAISS)** and **keyword search (BM25)** via **Reci
   - [Dataset quality dashboard](screenshots/01_dataset_quality.png)
   - [Supported answer with sources](screenshots/02_supported_answer.png)
   - [Unsupported question → exact fallback](screenshots/03_unsupported_fallback.png)
+  - [Evaluation report](screenshots/04_evaluation_report.png)
 
-The demo covers four scenes: dataset quality → grounded answer with sources → paraphrased question → unsupported question returning the exact fallback, plus source/diagnostics inspection.
+The demo covers ten scenes: dataset upload → quality report → direct question → paraphrased question → identifier lookups (SKU/error code) → source & diagnostics inspection → two unsupported questions returning the exact fallback → measured evaluation report.
+
+A machine-generated transcript of the same flow (every question, answer, cited source, and the exact fallback) is in [`reports/demo_transcript.md`](reports/demo_transcript.md).
 
 ---
 
@@ -104,11 +107,13 @@ trustrag/
 │   ├── build_index.py
 │   ├── run_evaluation.py
 │   ├── record_demo.py        # Playwright demo video recorder (video 4)
+│   ├── verify_demo_flow.py   # Playwright flow check + demo transcript
 │   └── capture_screenshots.py
 ├── tests/                    # unit + integration (offline, fast)
 ├── data/raw/company_faq.csv  # bundled sample dataset
 ├── data/eval_cases.json      # 16 labelled evaluation cases
 ├── reports/eval_report.md    # generated, reproducible metrics
+├── reports/demo_transcript.md # machine-verified demo transcript
 ├── videos/                   # demo video (mp4 + webm)
 └── screenshots/
 ```
@@ -122,9 +127,12 @@ trustrag/
 python -m venv .venv
 # Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
 
-# 2. Install dependencies
+# 2. Install dependencies (includes the Playwright demo tooling)
 pip install -r requirements.txt
-# or: pip install -e .
+# or: pip install -e ".[dev,demo]"
+
+# For the demo video only: download the Playwright browser
+python -m playwright install chromium
 
 # 3. Configure environment
 #    Copy the template and add your Groq API key (optional for offline demo)
@@ -147,7 +155,7 @@ Open http://localhost:8501.
 | Variable             | Default                                  | Purpose                          |
 |----------------------|------------------------------------------|----------------------------------|
 | `GROQ_API_KEY`       | *(empty)*                                | Enables Groq LLM generation      |
-| `GROQ_MODEL`         | `llama-3.3-70b-versatile`                | Chat model                       |
+| `GROQ_MODEL`         | `qwen/qwen3.8-27b`                       | Chat model                       |
 | `EMBEDDING_MODEL`    | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model                  |
 | `TOP_K`              | `5`                                      | Results returned per query       |
 | `RRF_K`              | `60`                                     | RRF smoothing constant           |
@@ -191,7 +199,7 @@ python scripts/run_evaluation.py            # uses Groq if GROQ_API_KEY is set
 python scripts/run_evaluation.py --offline  # deterministic offline answerer
 ```
 
-Latest reproducible offline run (`reports/eval_report.md`):
+Latest run (`reports/eval_report.md`, engine `qwen/qwen3.8-27b`):
 
 | Metric              | Value  |
 |---------------------|--------|
@@ -204,7 +212,7 @@ Latest reproducible offline run (`reports/eval_report.md`):
 | Mean nDCG@5         | 0.75   |
 | Fallback accuracy   | 1.00   |
 
-Metrics are computed from executed runs and regenerate on every evaluation; nothing is hard-coded in the report. Re-run with your Groq key to measure real LLM answer quality.
+Metrics are computed from executed runs and regenerate on every evaluation; nothing is hard-coded in the report. The retrieval metrics are engine-independent; `--offline` reproduces the same table without network access.
 
 ---
 
@@ -225,11 +233,16 @@ A ready-to-use CI workflow lives at [`docs/ci.yml.example`](docs/ci.yml.example)
 
 ```bash
 python -m playwright install chromium
-python scripts/record_demo.py          # offline, deterministic; writes videos/trustrag_demo_video_4.*
-python scripts/record_demo.py --online # use the configured Groq key
+python scripts/record_demo.py            # real Groq answers (uses your .env key)
+python scripts/record_demo.py --offline  # deterministic, network-free answers
+python scripts/verify_demo_flow.py       # verifies every scene + writes reports/demo_transcript.md
 ```
 
-The recorder starts Streamlit, drives the four demo scenes, and saves a WebM (converted to MP4 when ffmpeg/`imageio-ffmpeg` is available).
+The recorder starts Streamlit, uploads the dataset, asks every scenario (direct, paraphrased, identifier, unsupported), inspects sources/diagnostics, opens the evaluation report, and saves a WebM (converted to MP4 when ffmpeg/`imageio-ffmpeg` is available). Each scene is labelled with an in-browser caption, so the video is understandable without narration.
+
+> If Groq retires a model, you will get a `404 model_not_found` error. List the models your key can use with:
+> `python -c "import sys; sys.path.insert(0,'src'); from trustrag.config import get_config; from groq import Groq; print(sorted(m.id for m in Groq(api_key=get_config().groq_api_key).models.list().data))"`
+> then set `GROQ_MODEL` in `.env` to an available chat model.
 
 ---
 

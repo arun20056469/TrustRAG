@@ -29,7 +29,7 @@ def test_four_scene_demo_flow():
         demo._wait_for_port(port)
         time.sleep(2)
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser = demo._launch_browser(p)
             page = browser.new_page(viewport={"width": 1440, "height": 900})
             page.goto(f"http://localhost:{port}", wait_until="domcontentloaded")
             page.get_by_text("TrustRAG — Advanced RAG Dataset Chatbot").wait_for(

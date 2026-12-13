@@ -1,7 +1,7 @@
 # TrustRAG Evaluation Report
 
-Generated: 2026-12-13T11:26:42+00:00
-Answer engine: extractive-offline
+Generated: 2026-12-13T15:25:54+00:00
+Answer engine: qwen/qwen3.8-27b
 Dataset: data/raw/company_faq.csv · K=5
 
 ## Summary metrics

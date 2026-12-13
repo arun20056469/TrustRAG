@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at": "2026-12-13T11:26:42+00:00",
-    "engine": "extractive-offline",
+    "generated_at": "2026-12-13T15:25:54+00:00",
+    "engine": "qwen/qwen3.8-27b",
     "dataset": "data/raw/company_faq.csv"
   },
   "metrics": {
@@ -20,7 +20,7 @@
       "case_id": "direct_password_reset",
       "category": "direct",
       "question": "How do I reset my password?",
-      "answer": "Go to Settings > Security > Reset Password and follow the email link. Password reset links expire after 30 minutes. [rec-0000]",
+      "answer": "To reset your password, go to Settings > Security > Reset Password and follow the email link [rec-0000]. Note that password reset links expire after 30 minutes [rec-0000].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [
@@ -38,7 +38,7 @@
       "case_id": "direct_p1_sla",
       "category": "direct",
       "question": "What is the SLA for a P1 incident?",
-      "answer": "P1 incidents receive a first response within 15 minutes and continuous updates until resolution, 24x7. [rec-0019]",
+      "answer": "P1 incidents receive a first response within 15 minutes and continuous updates until resolution, 24x7 [rec-0019].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [
@@ -56,7 +56,7 @@
       "case_id": "direct_shipping_international",
       "category": "direct",
       "question": "Do you ship internationally?",
-      "answer": "Yes, we ship to over 40 countries. Customs duties are the responsibility of the recipient. [rec-0016]",
+      "answer": "Yes, we ship to over 40 countries, and customs duties are the responsibility of the recipient [rec-0016].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [
@@ -74,7 +74,7 @@
       "case_id": "direct_data_storage",
       "category": "direct",
       "question": "Where is my data stored?",
-      "answer": "Data is encrypted at rest with AES-256 and stored in the region pinned to your workspace. Backups are retained for 30 days. [rec-0022]",
+      "answer": "Your data is encrypted at rest with AES-256 and stored in the region pinned to your workspace [rec-0022].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [
@@ -92,7 +92,7 @@
       "case_id": "direct_support_hours",
       "category": "direct",
       "question": "What are your support hours?",
-      "answer": "Support is available Monday to Friday, 9 AM to 6 PM IST. P1 incidents are handled 24x7. [rec-0018]",
+      "answer": "Support is available Monday to Friday, 9 AM to 6 PM IST, with P1 incidents handled 24x7 [rec-0018].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [
@@ -110,7 +110,7 @@
       "case_id": "direct_invite_team",
       "category": "direct",
       "question": "How do I invite team members?",
-      "answer": "Go to Workspace > Members > Invite and enter email addresses. Roles can be assigned per member. [rec-0024]",
+      "answer": "To invite team members, go to Workspace > Members > Invite and enter email addresses; roles can be assigned per member [rec-0024].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [
@@ -128,7 +128,7 @@
       "case_id": "identifier_err503",
       "category": "identifier",
       "question": "What does ERR-503 mean?",
-      "answer": "ERR-503 indicates the upstream service is temporarily overloaded. Retry after 60 seconds. If it persists, raise a P1 ticket. [rec-0007]",
+      "answer": "ERR-503 indicates that the upstream service is temporarily overloaded [rec-0007].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [
@@ -146,7 +146,7 @@
       "case_id": "identifier_sku1042_warranty",
       "category": "identifier",
       "question": "What is the warranty for SKU-1042?",
-      "answer": "SKU-1042 (Field Sensor Pro) carries a 24-month limited warranty covering manufacturing defects but not water damage. [rec-0011]",
+      "answer": "SKU-1042 (Field Sensor Pro) carries a 24-month limited warranty covering manufacturing defects but not water damage [rec-0011].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [
@@ -164,7 +164,7 @@
       "case_id": "identifier_sdk_go",
       "category": "identifier",
       "question": "Which SDKs do you provide for Go?",
-      "answer": "Official SDKs are available for Python, Node.js, Java, and Go. Community SDKs exist for Ruby and PHP. [rec-0014]",
+      "answer": "Official SDKs are available for Go [rec-0014].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [
@@ -182,7 +182,7 @@
       "case_id": "paraphrase_refund",
       "category": "paraphrased",
       "question": "Can I get my money back on an annual subscription?",
-      "answer": "Annual plans are refundable within 14 days of purchase if usage is below 1000 API calls. Monthly plans are non-refundable. [rec-0005]",
+      "answer": "Yes, annual plans are refundable within 14 days of purchase if usage is below 1000 API calls [rec-0005].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [
@@ -200,7 +200,7 @@
       "case_id": "paraphrase_sso",
       "category": "paraphrased",
       "question": "Can my team sign in with our company identity provider?",
-      "answer": "Yes. SAML 2.0 SSO is available on the Scale and Enterprise plans and can be configured under Settings > Authentication. [rec-0021]",
+      "answer": "Yes, SAML 2.0 SSO is available on the Scale and Enterprise plans and can be configured under Settings > Authentication [rec-0021].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [
@@ -218,7 +218,7 @@
       "case_id": "paraphrase_api_limit",
       "category": "paraphrased",
       "question": "How many requests per minute do I get by default?",
-      "answer": "The default limit is 600 requests per minute per project on the Starter plan and 3000 requests per minute on the Scale plan. [rec-0009]",
+      "answer": "The default limit is 600 requests per minute per project on the Starter plan and 3000 requests per minute on the Scale plan [rec-0009].",
       "used_fallback": false,
       "expected_fallback": false,
       "retrieved_ids": [

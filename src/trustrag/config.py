@@ -71,7 +71,7 @@ class AppConfig:
     """Runtime configuration resolved from environment variables."""
 
     groq_api_key: str = field(default="", repr=False)
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "qwen/qwen3.8-27b"
 
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     top_k: int = 5
@@ -116,7 +116,7 @@ def get_config() -> AppConfig:
 
     return AppConfig(
         groq_api_key=os.getenv("GROQ_API_KEY", ""),
-        groq_model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        groq_model=os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b"),
         embedding_model=os.getenv(
             "EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"
         ),
