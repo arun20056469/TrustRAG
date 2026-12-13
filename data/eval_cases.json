@@ -1,0 +1,23 @@
+{
+  "dataset": "data/raw/company_faq.csv",
+  "question_column": "question",
+  "answer_column": "answer",
+  "cases": [
+    {"case_id": "direct_password_reset", "question": "How do I reset my password?", "expected_source_ids": ["rec-0000"], "expected_fallback": false, "category": "direct"},
+    {"case_id": "direct_p1_sla", "question": "What is the SLA for a P1 incident?", "expected_source_ids": ["rec-0019"], "expected_fallback": false, "category": "direct"},
+    {"case_id": "direct_shipping_international", "question": "Do you ship internationally?", "expected_source_ids": ["rec-0016"], "expected_fallback": false, "category": "direct"},
+    {"case_id": "direct_data_storage", "question": "Where is my data stored?", "expected_source_ids": ["rec-0022"], "expected_fallback": false, "category": "direct"},
+    {"case_id": "direct_support_hours", "question": "What are your support hours?", "expected_source_ids": ["rec-0018"], "expected_fallback": false, "category": "direct"},
+    {"case_id": "direct_invite_team", "question": "How do I invite team members?", "expected_source_ids": ["rec-0024"], "expected_fallback": false, "category": "direct"},
+    {"case_id": "identifier_err503", "question": "What does ERR-503 mean?", "expected_source_ids": ["rec-0007"], "expected_fallback": false, "category": "identifier"},
+    {"case_id": "identifier_sku1042_warranty", "question": "What is the warranty for SKU-1042?", "expected_source_ids": ["rec-0011"], "expected_fallback": false, "category": "identifier"},
+    {"case_id": "identifier_sdk_go", "question": "Which SDKs do you provide for Go?", "expected_source_ids": ["rec-0014"], "expected_fallback": false, "category": "identifier"},
+    {"case_id": "paraphrase_refund", "question": "Can I get my money back on an annual subscription?", "expected_source_ids": ["rec-0005"], "expected_fallback": false, "category": "paraphrased"},
+    {"case_id": "paraphrase_sso", "question": "Can my team sign in with our company identity provider?", "expected_source_ids": ["rec-0021"], "expected_fallback": false, "category": "paraphrased"},
+    {"case_id": "paraphrase_api_limit", "question": "How many requests per minute do I get by default?", "expected_source_ids": ["rec-0009"], "expected_fallback": false, "category": "paraphrased"},
+    {"case_id": "unsupported_capital", "question": "What is the capital of France?", "expected_source_ids": [], "expected_fallback": true, "category": "out_of_dataset"},
+    {"case_id": "unsupported_worldcup", "question": "Who won the 2022 FIFA World Cup?", "expected_source_ids": [], "expected_fallback": true, "category": "out_of_dataset"},
+    {"case_id": "unsupported_student_discount", "question": "Do you offer student discounts?", "expected_source_ids": [], "expected_fallback": true, "category": "out_of_dataset"},
+    {"case_id": "unsupported_ceo", "question": "Who is the CEO of the company?", "expected_source_ids": [], "expected_fallback": true, "category": "out_of_dataset"}
+  ]
+}

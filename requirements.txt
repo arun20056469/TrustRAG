@@ -1,0 +1,14 @@
+# TrustRAG runtime dependencies
+# Pin versions after a working environment is confirmed (see plan.md Phase 0).
+pandas
+numpy
+sentence-transformers
+faiss-cpu
+rank-bm25
+groq
+python-dotenv
+streamlit
+
+# Development / testing
+pytest
+pytest-cov

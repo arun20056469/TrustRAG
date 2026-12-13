@@ -1,0 +1,8 @@
+# Normalize text line endings; keep binaries untouched.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webm binary
+*.mp4 binary
+*.docx binary
+*.index binary

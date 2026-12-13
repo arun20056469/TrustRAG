@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trustrag"
+version = "0.1.0"
+description = "TrustRAG - an evidence-driven RAG dataset chatbot with traceable sources and refusal behavior."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "SimplyFI Softech" }]
+dependencies = [
+    "pandas",
+    "numpy",
+    "sentence-transformers",
+    "faiss-cpu",
+    "rank-bm25",
+    "groq",
+    "python-dotenv",
+    "streamlit",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q -m 'not e2e'"
+markers = [
+    "e2e: end-to-end Playwright tests (run with: pytest -m e2e)",
+]
